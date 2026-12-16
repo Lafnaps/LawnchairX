@@ -2,4 +2,11 @@
     <string name="lcx_pinch_in">Pinch in</string>
     <string name="lcx_pinch_out">Spread fingers</string>
     <string name="lcx_adjust">Adjust layout · ½ cell</string>
+    <string name="lcx_rear">Rear screen · X</string>
+    <string name="lcx_pages">Dock pages</string>
+    <string name="lcx_offsets">Half-cell adjustments</string>
+    <string name="lcx_tabs">App tabs</string>
+    <string name="lcx_actions">Gesture assignments</string>
+    <string name="lcx_hidden">Hidden apps</string>
+    <string name="lcx_unsupported">Review manually · unsupported or conflicting entries</string>
 </resources>

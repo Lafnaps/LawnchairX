@@ -61,7 +61,7 @@ object WorkspaceOffsets {
             Toast.makeText(home, home.words("Page is empty", "Страница пуста"), Toast.LENGTH_SHORT).show()
             return
         }
-        AlertDialog.Builder(home).setTitle(home.words("Current page", "Текущая страница"))
+        AlertDialog.Builder(home, android.R.style.Theme_Material_Dialog_Alert).setTitle(home.words("Current page", "Текущая страница"))
             .setItems(titles.toTypedArray()) { _, i ->
                 val info = list[i]
                 val choices = mutableListOf("↖ ½", "↑ ½", "↗ ½", "← ½", home.words("Reset", "Сбросить"), "→ ½", "↙ ½", "↓ ½", "↘ ½")
@@ -71,7 +71,7 @@ object WorkspaceOffsets {
                         info.user == Process.myUserHandle() && info.itemType == Favorites.ITEM_TYPE_APPLICATION && component != null
                 }
                 for (display in displays) choices.add(home.words("Open on ", "Открыть на экране ") + display.name)
-                AlertDialog.Builder(home).setTitle(titles[i]).setItems(choices.toTypedArray()) { _, which ->
+                AlertDialog.Builder(home, android.R.style.Theme_Material_Dialog_Alert).setTitle(titles[i]).setItems(choices.toTypedArray()) { _, which ->
                     if (which >= 9 && component != null) {
                         val target = displays[which - 9].displayId
                         try {

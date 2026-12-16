@@ -10,6 +10,8 @@ import android.os.Process
 import android.util.Log
 import app.lawnchair.DeviceProfileOverrides
 import app.lawnchair.preferences.PreferenceManager
+import app.lawnchair.x.NovaExtras
+import app.lawnchair.x.Transfer
 import com.android.launcher3.GridType
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherSettings.Favorites
@@ -82,6 +84,7 @@ class NovaBackupConverter(
         val shortcutCount: Int,
         val iconPackPackage: String?,
         val iconPackLabel: String?,
+        val extras: NovaExtras,
     )
 
     private data class NovaConfig(
@@ -116,13 +119,17 @@ class NovaBackupConverter(
             val dbFile = File(tempDir, NOVA_DB)
             require(xmlFile.exists() && dbFile.exists()) { "Missing $NOVA_XML or $NOVA_DB" }
 
-            val novaConfig = parseNovaConfig(xmlFile)
+            val xml = readPreferences(xmlFile)
+            val novaConfig = parseNovaConfig(xml)
+            val extras = NovaExtras(context, novaConfig.dockCols ?: 5)
+            extras.scan(xml, dbFile)
             val (apps, widgets, folders, shortcuts) = countItems(dbFile)
 
             NovaBackupInfo(
                 columns = novaConfig.columns,
                 rows = novaConfig.rows,
                 hotseatCount = novaConfig.dockCols,
+                extras = extras,
                 appCount = apps,
                 widgetCount = widgets,
                 folderCount = folders,
@@ -148,7 +155,7 @@ class NovaBackupConverter(
             require(novaDbFile.exists()) { "Missing $NOVA_DB" }
 
             val stagedDbFile = File(tempDir, NOVA_WORKSPACE_DB)
-            val importedDeepShortcuts = createRestoredDb(novaDbFile, stagedDbFile)
+            val importedDeepShortcuts = createRestoredDb(novaDbFile, stagedDbFile, info.hotseatCount ?: 5)
 
             val columns = info.columns
             val rows = info.rows
@@ -181,6 +188,7 @@ class NovaBackupConverter(
             RestoreDbTask.performRestore(context, dbController)
 
             pinImportedDeepShortcuts(importedDeepShortcuts)
+            info.extras.apply()
         } finally {
             tempDir.deleteRecursively()
         }
@@ -199,13 +207,22 @@ class NovaBackupConverter(
             info.columns?.let { putInt(prefs.workspaceColumns.key, it) }
             info.rows?.let { putInt(prefs.workspaceRows.key, it) }
             info.hotseatCount?.let { putInt(prefs.hotseatColumns.key, it) }
+            putInt(prefs.dockPages.key, info.extras.pages)
+            putInt(prefs.hotseatRows.key, 1)
             info.iconPackPackage?.let { putString(prefs.iconPackPackage.key, it) }
         }.commit()
     }
 
-    private fun parseNovaConfig(xmlFile: File): NovaConfig {
-        val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xmlFile)
-        val root = doc.documentElement
+    private fun readPreferences(xmlFile: File): org.w3c.dom.Element {
+        require(xmlFile.length() in 1..8_388_608)
+        val text = xmlFile.readText()
+        require(!text.contains("<!DOCTYPE", ignoreCase = true))
+        return DocumentBuilderFactory.newInstance().apply {
+            isExpandEntityReferences = false
+        }.newDocumentBuilder().parse(text.byteInputStream()).documentElement
+    }
+
+    private fun parseNovaConfig(root: org.w3c.dom.Element): NovaConfig {
         var columns: Int? = null
         var rows: Int? = null
         var dockCols: Int? = null
@@ -238,6 +255,9 @@ class NovaBackupConverter(
             if (name == NOVA_XML_KEY_DOCK_COLS) dockCols = value
         }
 
+        require(columns == null || columns in 1..20)
+        require(rows == null || rows in 1..20)
+        require(dockCols == null || dockCols in 1..10)
         return NovaConfig(columns, rows, dockCols, iconPackPackage)
     }
 
@@ -276,6 +296,7 @@ class NovaBackupConverter(
     private fun createRestoredDb(
         novaDbFile: File,
         targetDbFile: File,
+        dockColumns: Int,
     ): Map<String, Set<String>> {
         val profileId = UserCache.INSTANCE.get(context)
             .getSerialNumberForUser(Process.myUserHandle())
@@ -294,7 +315,7 @@ class NovaBackupConverter(
             novaDb.use { src ->
                 db.beginTransaction()
                 try {
-                    insertNovaItems(src, db, profileId, importedDeepShortcuts)
+                    insertNovaItems(src, db, profileId, importedDeepShortcuts, dockColumns)
                     db.setTransactionSuccessful()
                 } finally {
                     db.endTransaction()
@@ -309,8 +330,10 @@ class NovaBackupConverter(
         db: SQLiteDatabase,
         profileId: Long,
         importedDeepShortcuts: MutableMap<String, MutableSet<String>>,
+        dockColumns: Int,
     ) {
         val smartFolderMap = buildSmartFolderMap(src)
+        val occupiedSlots = mutableSetOf<Int>()
 
         src.rawQuery(
             "SELECT * FROM $NOVA_TABLE_FAVORITES WHERE $NOVA_COL_ITEM_TYPE != -1",
@@ -357,7 +380,12 @@ class NovaBackupConverter(
                 val intent = importedDeepShortcut?.toLauncherIntentUri() ?: rawIntent
                 val cellX = cursor.getDouble(cursor.getColumnIndexOrThrow(NOVA_COL_CELL_X)).toInt()
                 val cellY = cursor.getDouble(cursor.getColumnIndexOrThrow(NOVA_COL_CELL_Y)).toInt()
-                val screen = if (isHotseat) cellX else cursor.getInt(cursor.getColumnIndexOrThrow(NOVA_COL_SCREEN))
+                val page = cursor.getInt(cursor.getColumnIndexOrThrow(NOVA_COL_SCREEN))
+                val screen = if (isHotseat) {
+                    val rank = Transfer.dockRank(page, cellX, dockColumns) ?: continue
+                    if (!occupiedSlots.add(rank)) continue
+                    rank
+                } else page
                 val spanX = cursor.getDouble(cursor.getColumnIndexOrThrow(NOVA_COL_SPAN_X)).toInt().coerceAtLeast(1)
                 val spanY = cursor.getDouble(cursor.getColumnIndexOrThrow(NOVA_COL_SPAN_Y)).toInt().coerceAtLeast(1)
                 val icon = getBlobOrNull(cursor, NOVA_COL_ICON)
@@ -381,7 +409,7 @@ class NovaBackupConverter(
                         intent,
                         container,
                         screen,
-                        cellX,
+                        if (isHotseat) screen % dockColumns else cellX,
                         if (isHotseat) 0 else cellY,
                         spanX,
                         spanY,
@@ -448,7 +476,19 @@ class NovaBackupConverter(
                                 "Zip entry outside target dir: ${entry.name}"
                             }
                             outFile.parentFile?.mkdirs()
-                            FileOutputStream(outFile).use { fos -> zis.copyTo(fos) }
+                            require(!outFile.exists()) { "Duplicate Nova backup entry" }
+                            val limit = if (entry.name == NOVA_XML) 8_388_608 else 134_217_728
+                            FileOutputStream(outFile).use { fos ->
+                                val buffer = ByteArray(32 * 1024)
+                                var total = 0
+                                while (true) {
+                                    val count = zis.read(buffer)
+                                    if (count < 0) break
+                                    total += count
+                                    require(total <= limit) { "Nova backup entry too large" }
+                                    fos.write(buffer, 0, count)
+                                }
+                            }
                         }
                         entry = zis.nextEntry
                     }

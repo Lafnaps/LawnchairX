@@ -2,4 +2,11 @@
     <string name="lcx_pinch_in">Сведение пальцев</string>
     <string name="lcx_pinch_out">Разведение пальцев</string>
     <string name="lcx_adjust">Раскладка · ½ ячейки</string>
+    <string name="lcx_rear">Задний экран · X</string>
+    <string name="lcx_pages">Страниц дока</string>
+    <string name="lcx_offsets">Смещения на пол-ячейки</string>
+    <string name="lcx_tabs">Вкладки приложений</string>
+    <string name="lcx_actions">Назначения жестов</string>
+    <string name="lcx_hidden">Скрытые приложения</string>
+    <string name="lcx_unsupported">Проверить вручную · неизвестные или конфликтующие записи</string>
 </resources>

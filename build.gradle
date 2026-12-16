@@ -150,6 +150,7 @@ final def quickstepMaxSdk = "37"
 android {
     namespace "com.android.launcher3"
     defaultConfig {
+        testInstrumentationRunner "app.lawnchair.x.ProfileChecks"
         /*
          * Lawnchair Launcher 16.0 Beta 1.0
          * see https://docs.lawnchair.app/developers/standards/development-workflow#versioning-scheme
@@ -288,6 +289,12 @@ android {
     }
 
     sourceSets {
+        test {
+            kotlin.directories.addAll('lawnchairx-tests/host')
+        }
+        androidTest {
+            kotlin.directories.addAll('lawnchairx-tests/device')
+        }
         main {
             res.srcDirs = ['res']
 
@@ -378,6 +385,7 @@ composeCompiler {
 addFrameworkJar('framework-16.jar')
 
 dependencies {
+    testImplementation libs.junit
     implementation projects.iconloaderlib
     implementation projects.searchuilib
     implementation projects.animationlib

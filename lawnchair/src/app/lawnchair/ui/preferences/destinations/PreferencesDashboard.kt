@@ -136,7 +136,7 @@ fun PreferencesDashboard(
                 label = "LawnchairX",
                 description = context.words("App tabs · two displays", "Вкладки приложений · два экрана"),
                 iconResource = R.drawable.ic_home_screen,
-                onNavigate = { app.lawnchair.x.TabEditor.open(context) },
+                onNavigate = { app.lawnchair.x.RearEntry.options(context) },
                 isSelected = false,
             )
 

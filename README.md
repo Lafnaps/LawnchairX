@@ -17,6 +17,52 @@ cd LawnchairX
 ./gradlew assembleLawnWithQuickstepGithubDebug
 ```
 
+## Using both displays
+
+* Select LawnchairX in Android's default home app settings. Keep the original
+  launcher installed so you can switch back. The two apps have separate data.
+* Launch **Rear screen · X** in the app drawer or open the LawnchairX section
+  in settings. Some builds of Quickstep send the secondary Home key to their
+  own launcher. Use the shortcut again if this happens. Android controls display
+  power, locking, task placement and whether an app can use another display.
+* On the rear screen open **Apps**, then hold an icon to pin it. **Edit**
+  configures the grid, a local background, widgets, gestures and app tabs.
+  Hold a pin to adjust it or open the app on the primary display.
+* On the main screen hold an empty area and choose **Adjust layout · ½ cell**.
+  Adjustments are relative to normal Launcher3 cells. A new neighbour can
+  temporarily suppress a conflicting offset. Use the same menu to launch a
+  workspace app on another display. Pinch and spread are opt-in under Gestures.
+* Both app drawers share tab definitions. Each display has its own selected
+  tab. The rear display uses the current Android user and respects hidden apps.
+
+## Moving a layout
+
+Back up the current layout before restoring. Layout and settings include
+the rear grid, pins, widget locations, tabs and half-cell adjustments. Select
+wallpaper to include the rear image. Widget bindings are local to the device.
+Use **Connect** to reauthorize a widget after moving to another device.
+
+Nova import previews supported tab memberships, hidden apps, dock pages,
+half-cell positions and gestures. It is best effort. Nova action formats and
+database schemas vary between versions. Check conflicts and unsupported actions
+manually. The test archive is generated at runtime and contains no user data.
+
+## Tests
+
+```sh
+./gradlew testLawnWithQuickstepGithubDebugUnitTest assembleLawnWithQuickstepGithubDebugAndroidTest
+```
+
+On an unlocked test device, install the debug APK and its matching test APK
+with `adb install -t`. Run the following while another launcher is default.
+
+```sh
+adb shell am instrument -w io.github.lafnaps.lawnchairx.debug.test/app.lawnchair.x.ProfileChecks
+```
+
+A successful run ends with code -1 (Activity.RESULT_OK), a list of checks
+and no failure. The runner works on disposable databases in the app cache.
+
 This is an independent project. The upstream links and release badges below
 refer to Lawnchair. Please keep personal backups and signing keys out of Git.
 

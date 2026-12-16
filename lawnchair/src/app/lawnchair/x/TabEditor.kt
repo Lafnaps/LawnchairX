@@ -10,13 +10,13 @@ object TabEditor {
     fun open(c: Context) {
         val names = Profiles.tabs(c).keys().asSequence().toList()
         val add = c.words("+ New tab", "+ Новая вкладка")
-        AlertDialog.Builder(c).setTitle(c.words("App tabs", "Вкладки приложений"))
+        AlertDialog.Builder(c, android.R.style.Theme_Material_Dialog_Alert).setTitle(c.words("App tabs", "Вкладки приложений"))
             .setItems((names + add).toTypedArray()) { _, index ->
                 if (index < names.size) {
                     edit(c, names[index])
                 } else {
-                    val text = EditText(c).apply { setSingleLine() }
-                    AlertDialog.Builder(c).setTitle(add).setView(text)
+                    val text = EditText(android.view.ContextThemeWrapper(c, android.R.style.Theme_Material_Dialog_Alert)).apply { setSingleLine() }
+                    AlertDialog.Builder(c, android.R.style.Theme_Material_Dialog_Alert).setTitle(add).setView(text)
                         .setPositiveButton(android.R.string.ok) { _, _ ->
                             val name = text.text.toString().trim().take(40)
                             if (name.isNotEmpty()) edit(c, name)
@@ -30,7 +30,7 @@ object TabEditor {
         val active = BooleanArray(apps.size) {
             Profiles.tabs(c).has(name) && Profiles.accepts(c, name, apps[it].component)
         }
-        AlertDialog.Builder(c).setTitle(name)
+        AlertDialog.Builder(c, android.R.style.Theme_Material_Dialog_Alert).setTitle(name)
             .setMultiChoiceItems(apps.map { it.label }.toTypedArray(), active) { _, i, checked -> active[i] = checked }
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 Profiles.change(c) { doc ->

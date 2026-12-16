@@ -197,7 +197,7 @@ class RearHome : ComponentActivity() {
             val provider = ComponentName.unflattenFromString(pin.optString("widget"))
             val view = when {
                 component != null -> {
-                    if (ComponentKey(component, Process.myUserHandle()).toString() in hidden && !editing) return@forEachIndexed
+                    if (ComponentKey(component, Process.myUserHandle()).toString() in hidden) return@forEachIndexed
                     tile(component, pin.optString("label"), h, index)
                 }
                 provider != null && editing -> button(words("Widget", "Виджет")) { edit(index) }
@@ -300,9 +300,9 @@ class RearHome : ComponentActivity() {
         return tile
     }
 
-    private fun launchApp(component: ComponentName) {
+    private fun launchApp(component: ComponentName, target: Int = windowManager.defaultDisplay.displayId) {
         try {
-            val opts = ActivityOptions.makeBasic().setLaunchDisplayId(windowManager.defaultDisplay.displayId)
+            val opts = ActivityOptions.makeBasic().setLaunchDisplayId(target)
             getSystemService(LauncherApps::class.java).startMainActivity(component, Process.myUserHandle(), null, opts.toBundle())
         } catch (_: RuntimeException) {
             unavailable()
@@ -371,7 +371,7 @@ class RearHome : ComponentActivity() {
     }
 
     private fun choose(title: String, choices: List<String>, onSelected: (Int) -> Unit) {
-        AlertDialog.Builder(this).setTitle(title).setItems(choices.toTypedArray()) { _, i ->
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(title).setItems(choices.toTypedArray()) { _, i ->
             onSelected(i)
         }.show()
     }
@@ -396,8 +396,14 @@ class RearHome : ComponentActivity() {
         val rect = Profiles.bounds(pin)
         val choices = mutableListOf("← ½", "→ ½", "↑ ½", "↓ ½")
         if (pin.has("widget")) choices += listOf("↔ +½", "↔ −½", "↕ +½", "↕ −½")
+        val app = ComponentName.unflattenFromString(pin.optString("app"))
+        if (app != null) choices += words("Open on primary display", "Открыть на основном экране")
         choices += words("Remove", "Убрать")
         choose(pin.optString("label", words("Widget", "Виджет")), choices) { i ->
+            if (app != null && i == choices.lastIndex - 1) {
+                launchApp(app, Display.DEFAULT_DISPLAY)
+                return@choose
+            }
             if (i == choices.lastIndex) {
                 items.removeAt(index)
                 Profiles.replacePins(this, items)
@@ -436,6 +442,7 @@ class RearHome : ComponentActivity() {
                     contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opt) }
                     require(opt.outWidth in 1..65535 && opt.outHeight in 1..65535)
                     opt.inJustDecodeBounds = false
+                    opt.inSampleSize = 1
                     while (maxOf(opt.outWidth, opt.outHeight) / opt.inSampleSize > 2048) opt.inSampleSize *= 2
                     val image = requireNotNull(contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opt) })
                     val tmp = File(filesDir, "rear-image.tmp")

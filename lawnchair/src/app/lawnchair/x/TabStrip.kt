@@ -44,7 +44,13 @@ class TabStrip(context: Context, attrs: AttributeSet) : HorizontalScrollView(con
                     val margin = context.dp(14)
                     setPadding(margin, 0, margin, 0)
                     isSelected = name == Profiles.filter
-                    alpha = if (isSelected) 1f else .62f
+                    setTextColor(android.graphics.Color.WHITE)
+                    setShadowLayer(3f, 0f, 1f, android.graphics.Color.BLACK)
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = context.dp(24).toFloat()
+                        setColor(if (isSelected) 0xff23538a.toInt() else 0x660d243b)
+                    }
+                    alpha = if (isSelected) 1f else .88f
                     if (isSelected) paint.isFakeBoldText = true
                     setOnClickListener { Profiles.select(name) }
                     setOnLongClickListener { TabEditor.open(context); true }

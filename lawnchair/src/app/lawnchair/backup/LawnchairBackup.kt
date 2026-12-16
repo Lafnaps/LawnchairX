@@ -72,10 +72,17 @@ class LawnchairBackup(
             )
         }
         if (contents.hasFlag(INCLUDE_WALLPAPER)) {
+            handlers[app.lawnchair.x.Profiles.WALL] = { stream ->
+                File(context.filesDir, app.lawnchair.x.Profiles.WALL).outputStream().use { stream.copyTo(it) }
+            }
             handlers[WALLPAPER_FILE_NAME] = {
                 val wallpaperManager = WallpaperManager.getInstance(context)
                 wallpaperManager.setBitmap(BitmapFactory.decodeStream(it))
             }
+        }
+        if (!contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
+            readZip(handlers)
+            return
         }
         context.getDatabasePath(LAUNCHER_DB_FILE_NAME).parentFile?.deleteRecursively()
         readZip(handlers)
@@ -140,7 +147,6 @@ class LawnchairBackup(
                 PREFS_DB_FILE_NAME to prefsDbFile(context),
                 PREFS_DATASTORE_FILE_NAME to prefsDataStoreFile(context),
                 app.lawnchair.x.Profiles.FILE to app.lawnchair.x.Profiles.file(context),
-                app.lawnchair.x.Profiles.WALL to File(context.filesDir, app.lawnchair.x.Profiles.WALL),
             )
         }
 
@@ -170,6 +176,11 @@ class LawnchairBackup(
                         info.writeTo(out)
 
                         if (contents.hasFlag(INCLUDE_WALLPAPER)) {
+                            val secondary = File(context.filesDir, app.lawnchair.x.Profiles.WALL)
+                            if (secondary.isFile) {
+                                out.putNextEntry(ZipEntry(app.lawnchair.x.Profiles.WALL))
+                                secondary.inputStream().use { it.copyTo(out) }
+                            }
                             val wallpaperManager = WallpaperManager.getInstance(context)
                             val wallpaperBitmap = wallpaperManager.drawable?.toBitmap()
                             if (wallpaperBitmap != null) {
@@ -180,12 +191,11 @@ class LawnchairBackup(
                         if (contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
                             out.putNextEntry(ZipEntry(SCREENSHOT_FILE_NAME))
                             screenshotBitmap.compress(Bitmap.CompressFormat.PNG, 85, out)
-                        }
-
-                        getFiles(context, forRestore = false).entries.forEach {
-                            if (!it.value.exists()) return@forEach
-                            out.putNextEntry(ZipEntry(it.key))
-                            it.value.inputStream().use { input -> input.copyTo(out) }
+                            getFiles(context, forRestore = false).entries.forEach {
+                                if (!it.value.exists()) return@forEach
+                                out.putNextEntry(ZipEntry(it.key))
+                                it.value.inputStream().use { input -> input.copyTo(out) }
+                            }
                         }
                     }
                 }

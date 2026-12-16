@@ -131,6 +131,13 @@ private fun BackupInfoGroup(info: NovaBackupInfo) {
         BackupInfoIntPreference(R.string.nova_folder_label, info.folderCount)
         BackupInfoIntPreference(R.string.nova_shortcut_label, info.shortcutCount)
         BackupInfoStringPreference(R.string.nova_icon_pack_label, info.iconPackLabel)
+        val extra = info.extras
+        BackupInfoIntPreference(R.string.lcx_pages, extra.pages)
+        BackupInfoIntPreference(R.string.lcx_offsets, extra.offsets.length())
+        BackupInfoIntPreference(R.string.lcx_tabs, extra.tabs.size)
+        BackupInfoIntPreference(R.string.lcx_actions, extra.gestureCount)
+        BackupInfoIntPreference(R.string.lcx_hidden, extra.hidden.size)
+        BackupInfoIntPreference(R.string.lcx_unsupported, extra.unsupported)
     }
 }
 
