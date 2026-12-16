@@ -1,3 +1,27 @@
+# LawnchairX
+
+An experimental fork of [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
+for Android devices with two independently addressable displays. Based on
+`16-dev` at `0437e04`. Development takes place on `lawnchairx`.
+
+The GitHub variant uses a separate application ID so you can keep your current
+launcher and switch back in Android's default app settings. The Android system
+must already support an independent home activity on the secondary display.
+This project does not modify the system or require root.
+
+Build with JDK 21, Android SDK Platform 37.2 and Build Tools 37.0.0:
+
+```sh
+git clone --recurse-submodules https://github.com/Lafnaps/LawnchairX.git
+cd LawnchairX
+./gradlew assembleLawnWithQuickstepGithubDebug
+```
+
+This is an independent project. The upstream links and release badges below
+refer to Lawnchair. Please keep personal backups and signing keys out of Git.
+
+---
+
 # Lawnchair 16
 
 [![Build debug APK](https://github.com/LawnchairLauncher/lawnchair/actions/workflows/ci.yml/badge.svg)](https://github.com/LawnchairLauncher/lawnchair/actions/workflows/ci.yml)
