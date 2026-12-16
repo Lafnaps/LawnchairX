@@ -11,4 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/apps_divider_view" />
+    <app.lawnchair.x.TabStrip
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 </merge>

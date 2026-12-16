@@ -59,6 +59,7 @@ import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.firstCached
+import app.lawnchair.x.words
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.OverflowMenuGrouped
 import app.lawnchair.ui.preferences.components.AnnouncementPreference
@@ -131,6 +132,14 @@ fun PreferencesDashboard(
 
         val deckLayout = prefs2.deckLayout.getAdapter()
         PreferenceGroup {
+            PreferenceCategory(
+                label = "LawnchairX",
+                description = context.words("App tabs · two displays", "Вкладки приложений · два экрана"),
+                iconResource = R.drawable.ic_home_screen,
+                onNavigate = { app.lawnchair.x.TabEditor.open(context) },
+                isSelected = false,
+            )
+
             PreferenceCategory(
                 label = stringResource(R.string.general_label),
                 description = stringResource(R.string.general_description),

@@ -1,0 +1,5 @@
+<resources>
+    <string name="lcx_pinch_in">Pinch in</string>
+    <string name="lcx_pinch_out">Spread fingers</string>
+    <string name="lcx_adjust">Adjust layout · ½ cell</string>
+</resources>

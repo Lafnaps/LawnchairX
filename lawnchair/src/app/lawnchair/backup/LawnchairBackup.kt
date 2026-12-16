@@ -139,6 +139,8 @@ class LawnchairBackup(
                 PREFS_FILE_NAME to prefsFile(context),
                 PREFS_DB_FILE_NAME to prefsDbFile(context),
                 PREFS_DATASTORE_FILE_NAME to prefsDataStoreFile(context),
+                app.lawnchair.x.Profiles.FILE to app.lawnchair.x.Profiles.file(context),
+                app.lawnchair.x.Profiles.WALL to File(context.filesDir, app.lawnchair.x.Profiles.WALL),
             )
         }
 

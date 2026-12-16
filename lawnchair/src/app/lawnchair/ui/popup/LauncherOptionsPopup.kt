@@ -154,6 +154,14 @@ object LauncherOptionsPopup {
             .mapNotNull { optionsList[it.identifier] }
             .forEach { options.add(it) }
 
+        if (!lockHomeScreen) {
+            options.add(
+                OptionItem(launcher, R.string.lcx_adjust, R.drawable.ic_apps, LauncherEvent.IGNORE) {
+                    app.lawnchair.x.WorkspaceOffsets.open(launcher)
+                    true
+                },
+            )
+        }
         return options
     }
 

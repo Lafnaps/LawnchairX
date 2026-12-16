@@ -249,8 +249,11 @@ public class ShortcutAndWidgetContainer extends ViewGroup implements FolderIcon.
                     -(lp.height - (lp.height * scaleY)) / 2.0f);
         }
 
-        int childLeft = lp.x;
-        int childTop = lp.y;
+        int offset = lp.useTmpCoords ? 4 :
+                app.lawnchair.x.WorkspaceOffsets.resolve(child, mCountX, mCountY);
+        int dx = (offset % 3 - 1) * (mCellWidth + mBorderSpace.x) / 2;
+        int childLeft = lp.x + (invertLayoutHorizontally() ? -dx : dx);
+        int childTop = lp.y + (offset / 3 - 1) * (mCellHeight + mBorderSpace.y) / 2;
 
         // We want to get the layout position of the widget, but layout() is a final
         // function in

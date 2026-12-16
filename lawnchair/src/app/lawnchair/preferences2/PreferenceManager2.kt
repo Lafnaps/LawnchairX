@@ -867,6 +867,16 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = GestureHandlerConfig.OpenNotifications,
     )
 
+    val pinchInHandler = serializablePreference<GestureHandlerConfig>(
+        key = stringPreferencesKey("pinch_in_handler"),
+        defaultValue = GestureHandlerConfig.NoOp,
+    )
+
+    val pinchOutHandler = serializablePreference<GestureHandlerConfig>(
+        key = stringPreferencesKey("pinch_out_handler"),
+        defaultValue = GestureHandlerConfig.NoOp,
+    )
+
     val twoFingerSwipeUpGestureHandler = serializablePreference<GestureHandlerConfig>(
         key = stringPreferencesKey("two_finger_swipe_up_gesture_handler"),
         defaultValue = GestureHandlerConfig.NoOp,

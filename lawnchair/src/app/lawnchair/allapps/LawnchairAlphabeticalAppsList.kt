@@ -37,6 +37,7 @@ class LawnchairAlphabeticalAppsList<T>(
     DefaultLifecycleObserver
     where T : Context, T : ActivityContext {
 
+    private val updateTab: () -> Unit = { onAppsUpdated() }
     private var hiddenApps: Set<String> = setOf()
     private val prefs2 = PreferenceManager2.getInstance(context)
     private val prefs = PreferenceManager.getInstance(context)
@@ -48,6 +49,7 @@ class LawnchairAlphabeticalAppsList<T>(
     init {
         context.deviceProfile.inv.addOnChangeListener(this)
         context.lifecycle.addObserver(this)
+        app.lawnchair.x.Profiles.observers.add(updateTab)
         try {
             prefs2.hiddenApps.onEach(launchIn = context.lifecycleScope) {
                 hiddenApps = it
@@ -60,6 +62,7 @@ class LawnchairAlphabeticalAppsList<T>(
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
+        app.lawnchair.x.Profiles.observers.remove(updateTab)
         context.deviceProfile.inv.removeOnChangeListener(this)
     }
 
@@ -77,7 +80,8 @@ class LawnchairAlphabeticalAppsList<T>(
         mItemFilter = Predicate { info ->
             require(info is AppInfo) { "`info` must be an instance of `AppInfo`." }
             val componentKey = info.toComponentKey().toString()
-            (itemFilter?.test(info) != false) && !hiddenApps.contains(componentKey)
+            (itemFilter?.test(info) != false) && !hiddenApps.contains(componentKey) &&
+                app.lawnchair.x.Profiles.accepts(context, app.lawnchair.x.Profiles.filter, info.componentName)
         }
         onAppsUpdated()
     }

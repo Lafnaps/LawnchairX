@@ -1,0 +1,5 @@
+<resources>
+    <string name="lcx_pinch_in">Сведение пальцев</string>
+    <string name="lcx_pinch_out">Разведение пальцев</string>
+    <string name="lcx_adjust">Раскладка · ½ ячейки</string>
+</resources>
